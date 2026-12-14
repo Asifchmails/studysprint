@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getDeck, listCards } from "@/lib/db";
 import { countCardsByBox } from "@/lib/study";
 import { AddCardForm } from "./add-card-form";
+import { DeleteCardButton } from "./delete-card-button";
 
 // Read the deck and cards on each request, not at build time.
 export const dynamic = "force-dynamic";
@@ -77,6 +78,7 @@ export default async function DeckPage({
               <span className="shrink-0 text-sm text-slate-600">
                 Box {card.box}
               </span>
+              <DeleteCardButton deckId={deck.id} cardId={card.id} />
             </li>
           ))}
         </ul>

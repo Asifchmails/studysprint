@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import {
   createCard,
   createDeck,
+  deleteCard,
+  deleteDeck,
   getCardBox,
   updateCardBox,
 } from "@/lib/db";
@@ -97,4 +99,34 @@ export async function recordAnswerAction(
   }
 
   return { status: "ok" };
+}
+
+export type DeleteResult = { ok: boolean };
+
+export async function deleteDeckAction(deckId: string): Promise<DeleteResult> {
+  try {
+    await deleteDeck(deckId);
+  } catch (error) {
+    console.error(error);
+    return { ok: false };
+  }
+  // The deck list shows the decks that are left.
+  revalidatePath("/");
+  return { ok: true };
+}
+
+export async function deleteCardAction(
+  deckId: string,
+  cardId: string,
+): Promise<DeleteResult> {
+  try {
+    await deleteCard(cardId);
+  } catch (error) {
+    console.error(error);
+    return { ok: false };
+  }
+  // The deck page shows the box counts. The deck list shows the count.
+  revalidatePath(`/decks/${deckId}`);
+  revalidatePath("/");
+  return { ok: true };
 }

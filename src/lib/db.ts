@@ -110,3 +110,16 @@ export async function updateCardBox(
     .eq("id", cardId);
   if (error) throw new Error(`Could not save the box: ${error.message}`);
 }
+
+// Delete a deck. The database cascade also deletes its cards. Deleting a
+// deck that is already gone is not an error.
+export async function deleteDeck(deckId: string): Promise<void> {
+  const { error } = await getClient().from("decks").delete().eq("id", deckId);
+  if (error) throw new Error(`Could not delete the deck: ${error.message}`);
+}
+
+// Delete one card. Deleting a card that is already gone is not an error.
+export async function deleteCard(cardId: string): Promise<void> {
+  const { error } = await getClient().from("cards").delete().eq("id", cardId);
+  if (error) throw new Error(`Could not delete the card: ${error.message}`);
+}
