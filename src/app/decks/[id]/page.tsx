@@ -1,0 +1,67 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getDeck, listCards } from "@/lib/db";
+import { countCardsByBox } from "@/lib/study";
+import { AddCardForm } from "./add-card-form";
+
+// Read the deck and cards on each request, not at build time.
+export const dynamic = "force-dynamic";
+
+export default async function DeckPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const deck = await getDeck(id);
+  if (!deck) notFound();
+
+  const cards = await listCards(deck.id);
+  const boxCounts = countCardsByBox(cards.map((card) => card.box));
+
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-10">
+      <Link href="/" className="text-indigo-700 hover:underline">
+        ← All decks
+      </Link>
+      <h1 className="mt-4 text-3xl font-bold break-words">{deck.name}</h1>
+
+      <h2 className="mt-8 mb-3 text-xl font-semibold">Progress</h2>
+      <ul className="grid grid-cols-5 gap-2 text-center">
+        {boxCounts.map((count, index) => (
+          <li
+            key={index}
+            className="rounded-md border border-slate-200 bg-white py-3"
+          >
+            <div className="text-sm text-slate-600">Box {index + 1}</div>
+            <div className="text-xl font-semibold">{count}</div>
+          </li>
+        ))}
+      </ul>
+
+      <h2 className="mt-10 mb-3 text-xl font-semibold">Add a card</h2>
+      <AddCardForm deckId={deck.id} />
+
+      <h2 className="mt-10 mb-3 text-xl font-semibold">Cards</h2>
+      {cards.length === 0 ? (
+        <p className="text-slate-600">
+          There are no cards. Add a card to start.
+        </p>
+      ) : (
+        <ul className="divide-y divide-slate-200 rounded-md border border-slate-200 bg-white">
+          {cards.map((card) => (
+            <li key={card.id} className="flex items-start gap-4 px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="break-words font-medium">{card.front}</p>
+                <p className="break-words text-slate-600">{card.back}</p>
+              </div>
+              <span className="shrink-0 text-sm text-slate-600">
+                Box {card.box}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  );
+}

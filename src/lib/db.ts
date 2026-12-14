@@ -7,6 +7,21 @@ export type DeckSummary = {
   cardCount: number;
 };
 
+export type Deck = {
+  id: string;
+  name: string;
+};
+
+export type Card = {
+  id: string;
+  front: string;
+  back: string;
+  box: number;
+};
+
+// Postgres code for "invalid input syntax" (for example a bad UUID).
+const INVALID_TEXT_REPRESENTATION = "22P02";
+
 function getClient() {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
@@ -33,4 +48,39 @@ export async function listDecks(): Promise<DeckSummary[]> {
 export async function createDeck(name: string): Promise<void> {
   const { error } = await getClient().from("decks").insert({ name });
   if (error) throw new Error(`Could not create deck: ${error.message}`);
+}
+
+// Give back the deck, or null for an unknown ID or a bad ID format.
+export async function getDeck(id: string): Promise<Deck | null> {
+  const { data, error } = await getClient()
+    .from("decks")
+    .select("id, name")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) {
+    if (error.code === INVALID_TEXT_REPRESENTATION) return null;
+    throw new Error(`Could not get the deck: ${error.message}`);
+  }
+  return data;
+}
+
+export async function listCards(deckId: string): Promise<Card[]> {
+  const { data, error } = await getClient()
+    .from("cards")
+    .select("id, front, back, box")
+    .eq("deck_id", deckId)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Could not list cards: ${error.message}`);
+  return data;
+}
+
+export async function createCard(
+  deckId: string,
+  front: string,
+  back: string,
+): Promise<void> {
+  const { error } = await getClient()
+    .from("cards")
+    .insert({ deck_id: deckId, front, back });
+  if (error) throw new Error(`Could not create card: ${error.message}`);
 }
