@@ -18,10 +18,10 @@ export function FlipCard({
       type="button"
       onClick={onFlip}
       aria-label={flipped ? "Flip to the question" : "Flip to the answer"}
-      className="flip-card mx-auto block h-[220px] w-[340px] md:h-[300px] md:w-[480px]"
+      className="flip-card mx-auto block h-[220px] w-[340px] cursor-pointer md:h-[300px] md:w-[480px]"
     >
       <div className={`flip-inner ${flipped ? "is-flipped" : ""}`}>
-        <Face label="Question" text={front} />
+        <Face label="Question" text={front} hint="Tap to flip" />
         <Face label="Answer" text={back} back />
       </div>
     </button>
@@ -32,10 +32,12 @@ function Face({
   label,
   text,
   back = false,
+  hint,
 }: {
   label: string;
   text: string;
   back?: boolean;
+  hint?: string;
 }) {
   return (
     <div
@@ -47,6 +49,12 @@ function Face({
       <div className="flex flex-1 items-center justify-center overflow-auto">
         <p className="text-center text-xl break-words md:text-2xl">{text}</p>
       </div>
+      {hint && (
+        <span className="flex items-center justify-center gap-1.5 text-xs text-slate-400">
+          <span aria-hidden="true">↻</span>
+          {hint}
+        </span>
+      )}
     </div>
   );
 }
