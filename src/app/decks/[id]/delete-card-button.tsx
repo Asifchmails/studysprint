@@ -6,14 +6,21 @@ import { deleteCardAction } from "../../actions";
 export function DeleteCardButton({
   deckId,
   cardId,
+  cardFront,
 }: {
   deckId: string;
   cardId: string;
+  cardFront: string;
 }) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
   function onDelete() {
+    const confirmed = window.confirm(
+      `Delete the card "${cardFront}"? This cannot be undone.`,
+    );
+    if (!confirmed) return;
+
     setError(null);
     startTransition(async () => {
       const result = await deleteCardAction(deckId, cardId);

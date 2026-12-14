@@ -78,7 +78,11 @@ export default async function DeckPage({
               <span className="shrink-0 text-sm text-slate-600">
                 Box {card.box}
               </span>
-              <DeleteCardButton deckId={deck.id} cardId={card.id} />
+              <DeleteCardButton
+                deckId={deck.id}
+                cardId={card.id}
+                cardFront={card.front}
+              />
             </li>
           ))}
         </ul>
