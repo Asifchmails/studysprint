@@ -18,13 +18,32 @@ export default async function DeckPage({
 
   const cards = await listCards(deck.id);
   const boxCounts = countCardsByBox(cards.map((card) => card.box));
+  const hasCards = cards.length > 0;
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
       <Link href="/" className="text-indigo-700 hover:underline">
         ← All decks
       </Link>
-      <h1 className="mt-4 text-3xl font-bold break-words">{deck.name}</h1>
+      <div className="mt-4 flex items-start justify-between gap-4">
+        <h1 className="text-3xl font-bold break-words">{deck.name}</h1>
+        {hasCards ? (
+          <Link
+            href={`/decks/${deck.id}/study`}
+            className="shrink-0 rounded-md bg-indigo-700 px-4 py-2 font-medium text-white hover:bg-indigo-800"
+          >
+            Study
+          </Link>
+        ) : (
+          <span
+            aria-disabled="true"
+            title="Add a card to study this deck."
+            className="shrink-0 cursor-not-allowed rounded-md bg-slate-300 px-4 py-2 font-medium text-white"
+          >
+            Study
+          </span>
+        )}
+      </div>
 
       <h2 className="mt-8 mb-3 text-xl font-semibold">Progress</h2>
       <ul className="grid grid-cols-5 gap-2 text-center">

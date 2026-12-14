@@ -84,3 +84,29 @@ export async function createCard(
     .insert({ deck_id: deckId, front, back });
   if (error) throw new Error(`Could not create card: ${error.message}`);
 }
+
+// Give back the card's current box, or null if the card does not exist
+// (another visitor may have deleted it) or the ID format is bad.
+export async function getCardBox(cardId: string): Promise<number | null> {
+  const { data, error } = await getClient()
+    .from("cards")
+    .select("box")
+    .eq("id", cardId)
+    .maybeSingle();
+  if (error) {
+    if (error.code === INVALID_TEXT_REPRESENTATION) return null;
+    throw new Error(`Could not get the card: ${error.message}`);
+  }
+  return data ? data.box : null;
+}
+
+export async function updateCardBox(
+  cardId: string,
+  box: number,
+): Promise<void> {
+  const { error } = await getClient()
+    .from("cards")
+    .update({ box })
+    .eq("id", cardId);
+  if (error) throw new Error(`Could not save the box: ${error.message}`);
+}

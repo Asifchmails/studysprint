@@ -42,3 +42,49 @@ export function countCardsByBox(boxes: number[]): number[] {
   }
   return counts;
 }
+
+export type Grade = "correct" | "wrong";
+
+// A correct answer moves the card up one box, but not past box 5.
+// A wrong answer sends the card back to box 1.
+export function nextBox(box: number, grade: Grade): number {
+  if (grade === "wrong") return 1;
+  return Math.min(box + 1, BOX_COUNT);
+}
+
+// Give back a new list for a session: lower boxes first, and a random
+// order inside each box. The input list does not change. The `random`
+// source is an argument, so a test can make the order repeatable.
+export function orderForSession<T extends { box: number }>(
+  cards: T[],
+  random: () => number,
+): T[] {
+  const result: T[] = [];
+  for (let box = 1; box <= BOX_COUNT; box++) {
+    const group = cards.filter((card) => card.box === box);
+    shuffle(group, random);
+    result.push(...group);
+  }
+  return result;
+}
+
+// Fisher-Yates shuffle. It changes the given array in place.
+function shuffle<T>(list: T[], random: () => number): void {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+}
+
+export function summarize(grades: Grade[]): {
+  correct: number;
+  wrong: number;
+} {
+  let correct = 0;
+  let wrong = 0;
+  for (const grade of grades) {
+    if (grade === "correct") correct += 1;
+    else wrong += 1;
+  }
+  return { correct, wrong };
+}

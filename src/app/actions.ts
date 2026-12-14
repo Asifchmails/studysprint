@@ -1,8 +1,18 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createCard, createDeck } from "@/lib/db";
-import { validateCardText, validateDeckName } from "@/lib/study";
+import {
+  createCard,
+  createDeck,
+  getCardBox,
+  updateCardBox,
+} from "@/lib/db";
+import {
+  nextBox,
+  validateCardText,
+  validateDeckName,
+  type Grade,
+} from "@/lib/study";
 
 export type CreateDeckState = {
   error: string | null;
@@ -64,4 +74,27 @@ export async function addCardAction(
   revalidatePath(`/decks/${deckId}`);
   revalidatePath("/");
   return { error: null, front: "", back: "" };
+}
+
+// "ok": the box was saved. "gone": the card no longer exists, so the
+// session must skip it. "error": the save failed; the user tries again.
+export type AnswerResult = { status: "ok" | "gone" | "error" };
+
+export async function recordAnswerAction(
+  cardId: string,
+  grade: Grade,
+): Promise<AnswerResult> {
+  if (grade !== "correct" && grade !== "wrong") return { status: "error" };
+  if (typeof cardId !== "string" || cardId === "") return { status: "error" };
+
+  try {
+    const box = await getCardBox(cardId);
+    if (box === null) return { status: "gone" };
+    await updateCardBox(cardId, nextBox(box, grade));
+  } catch (error) {
+    console.error(error);
+    return { status: "error" };
+  }
+
+  return { status: "ok" };
 }
