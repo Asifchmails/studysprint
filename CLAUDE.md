@@ -26,7 +26,7 @@ npm run dev | npm test | npm run lint | npm run build
 
 ### Issue tracker
 
-Issues live in GitHub Issues, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues are local Markdown files, not GitHub Issues. The spec is `docs/PRD.md`. Each ticket is one file: `docs/tickets/NN-<slug>.md`, numbered in build order. Put the triage label in a `Status:` line at the top of the ticket.
 
 ### Triage labels
 
