@@ -1,7 +1,7 @@
 "use client";
 
-// A fixed-size study card. It turns in 3D when flipped. The size does
-// not change with the text length; long text scrolls inside the face.
+// A big centred study card. It turns in 3D when flipped. Both faces are
+// the same size, so the text length does not change the layout.
 export function FlipCard({
   front,
   back,
@@ -18,43 +18,35 @@ export function FlipCard({
       type="button"
       onClick={onFlip}
       aria-label={flipped ? "Flip to the question" : "Flip to the answer"}
-      className="flip-card mx-auto block h-[220px] w-[340px] cursor-pointer md:h-[300px] md:w-[480px]"
+      className="flip-card mx-auto block h-[300px] w-full max-w-[900px] cursor-pointer md:h-[360px]"
     >
       <div className={`flip-inner ${flipped ? "is-flipped" : ""}`}>
-        <Face label="Question" text={front} hint="Tap to flip" />
-        <Face label="Answer" text={back} back />
+        <Face kind="Question" text={front} />
+        <Face kind="Answer" text={back} back />
       </div>
     </button>
   );
 }
 
 function Face({
-  label,
+  kind,
   text,
   back = false,
-  hint,
 }: {
-  label: string;
+  kind: string;
   text: string;
   back?: boolean;
-  hint?: string;
 }) {
   return (
     <div
-      className={`flip-face ${back ? "flip-face-back" : ""} flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-md`}
+      className={`flip-face ${back ? "flip-face-back" : ""} flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg`}
     >
-      <span className="text-xs font-medium tracking-wide text-slate-400 uppercase">
-        {label}
-      </span>
-      <div className="flex flex-1 items-center justify-center overflow-auto">
-        <p className="text-center text-xl break-words md:text-2xl">{text}</p>
+      <div className="bg-[#7F93A6] px-4 py-2 text-sm font-medium text-white">
+        {kind}
       </div>
-      {hint && (
-        <span className="flex items-center justify-center gap-1.5 text-xs text-slate-400">
-          <span aria-hidden="true">↻</span>
-          {hint}
-        </span>
-      )}
+      <div className="flex flex-1 items-center justify-center overflow-auto p-8">
+        <p className="text-center text-2xl break-words md:text-3xl">{text}</p>
+      </div>
     </div>
   );
 }

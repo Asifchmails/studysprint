@@ -40,11 +40,22 @@
   transition: transform 0.6s ease-out;
 }
 
-/* A user who asked for less motion gets the flip and the gauge with no
-   animation. */
+/* The mastery ring and the box bars grow smoothly to new values. */
+.stat-ring {
+  transition: stroke-dashoffset 0.6s ease-out;
+}
+
+.stat-bar {
+  transition: width 0.5s ease-out;
+}
+
+/* A user who asked for less motion gets the flip, the gauge, the ring
+   and the bars with no animation. */
 @media (prefers-reduced-motion: reduce) {
   .flip-inner,
-  .gauge-needle {
+  .gauge-needle,
+  .stat-ring,
+  .stat-bar {
     transition: none;
   }
 }

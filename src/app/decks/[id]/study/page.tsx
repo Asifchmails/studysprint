@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { randomUUID } from "crypto";
 import { getDeck, listCards } from "@/lib/db";
-import { orderForSession } from "@/lib/study";
 import { StudySession } from "./study-session";
 
 // Read the deck and cards on each request, not at build time.
@@ -22,10 +21,7 @@ export default async function StudyPage({
   if (cards.length === 0) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-10">
-        <Link
-          href={`/decks/${deck.id}`}
-          className="text-accent hover:underline"
-        >
+        <Link href={`/decks/${deck.id}`} className="text-accent hover:underline">
           ← {deck.name}
         </Link>
         <div className="mt-16 text-center">
@@ -44,19 +40,13 @@ export default async function StudyPage({
     );
   }
 
-  // Set the order one time for this session. A refresh or "Study again"
-  // makes a new request, so the order and the boxes are current again.
-  const ordered = orderForSession(cards, Math.random);
-  const token = randomUUID();
-
+  // A fresh token each request so a page refresh starts a new session.
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
-      <Link href={`/decks/${deck.id}`} className="text-accent hover:underline">
-        ← {deck.name}
-      </Link>
-      <div className="mt-8">
-        <StudySession cards={ordered} token={token} />
-      </div>
-    </main>
+    <StudySession
+      deckId={deck.id}
+      deckName={deck.name}
+      cards={cards}
+      token={randomUUID()}
+    />
   );
 }
