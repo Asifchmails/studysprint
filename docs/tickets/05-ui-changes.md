@@ -35,3 +35,28 @@ existing tests passing.
 Plan first: list the components (e.g. FlipCard, StudySession,
 ProgressBar, AnswerButtons, SessionSummary) and wait for my OK
 before coding.
+
+
+Add a "Confidence" gauge to the deck page and the study summary screen.
+
+Logic (put it in a pure function in lib/, with Vitest tests):
+- confidenceScore(boxes: number[]) returns 0–100:
+  average of (box - 1) / 4 * 100, rounded.
+- Empty deck returns 0.
+- Tests: all box 1 → 0, all box 5 → 100, [1,5] → 50, [] → 0.
+
+UI (component ConfidenceGauge, SVG only, no chart library):
+- Semicircle arc from left (0) to right (100) with a gradient
+  from purple (#8B1E8F) to blue (#1E9BD7), thick rounded stroke.
+- A needle pivoting from the centre bottom, rotated by the score
+  (0 = -90deg, 100 = +90deg), with a smooth CSS transition when
+  the score changes.
+- Labels "0" and "100" under the arc ends, the score number in
+  the middle, and the caption "Confidence" below.
+- Use the app's existing colours and fonts, about 220px wide,
+  responsive on phones.
+- Respect prefers-reduced-motion.
+
+Get the box values from the cards already loaded for the deck
+(no new database columns). Don't change the Leitner logic.
+Plan first, then build.

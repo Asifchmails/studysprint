@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  confidenceScore,
   countCardsByBox,
   nextBox,
   orderForSession,
@@ -186,5 +187,28 @@ describe("summarize", () => {
 
   it("gives zero counts for no answers", () => {
     expect(summarize([])).toEqual({ correct: 0, wrong: 0 });
+  });
+});
+
+describe("confidenceScore", () => {
+  it("gives 0 when every card is in box 1", () => {
+    expect(confidenceScore([1, 1, 1])).toBe(0);
+  });
+
+  it("gives 100 when every card is in box 5", () => {
+    expect(confidenceScore([5, 5])).toBe(100);
+  });
+
+  it("gives 50 for a box 1 and a box 5 card", () => {
+    expect(confidenceScore([1, 5])).toBe(50);
+  });
+
+  it("gives 0 for an empty deck", () => {
+    expect(confidenceScore([])).toBe(0);
+  });
+
+  it("rounds the average", () => {
+    // box 1 -> 0, box 2 -> 25; average 12.5 rounds to 13.
+    expect(confidenceScore([1, 2])).toBe(13);
   });
 });

@@ -1,13 +1,18 @@
 "use client";
 
+import { confidenceScore } from "@/lib/study";
+import { ConfidenceGauge } from "../../../confidence-gauge";
+
 // The end-of-session screen.
 export function SessionSummary({
   gotIt,
   missed,
+  boxes,
   onStudyAgain,
 }: {
   gotIt: number;
   missed: number;
+  boxes: number[];
   onStudyAgain: () => void;
 }) {
   return (
@@ -17,6 +22,9 @@ export function SessionSummary({
         <span className="font-semibold text-green-700">{gotIt} got it</span>,{" "}
         <span className="font-semibold text-red-700">{missed} missed</span>
       </p>
+      <div className="mt-6">
+        <ConfidenceGauge score={confidenceScore(boxes)} />
+      </div>
       <button
         type="button"
         onClick={onStudyAgain}

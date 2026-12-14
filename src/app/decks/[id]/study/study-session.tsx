@@ -23,6 +23,7 @@ export function StudySession({
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [results, setResults] = useState<Grade[]>([]);
+  const [finalBoxes, setFinalBoxes] = useState<number[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,6 +39,7 @@ export function StudySession({
     setIndex(0);
     setFlipped(false);
     setResults([]);
+    setFinalBoxes([]);
     setError(null);
   }, [token, cards]);
 
@@ -72,8 +74,12 @@ export function StudySession({
       setError("The answer was not saved. Try again.");
       return;
     }
-    // "ok": count the answer. "gone": the card was deleted, so skip it.
-    if (result.status === "ok") setResults((prev) => [...prev, grade]);
+    // "ok": count the answer and keep its new box for the confidence
+    // gauge. "gone": the card was deleted, so skip it.
+    if (result.status === "ok") {
+      setResults((prev) => [...prev, grade]);
+      setFinalBoxes((prev) => [...prev, result.box]);
+    }
     setFlipped(false);
     setIndex((prev) => prev + 1);
   }
@@ -84,6 +90,7 @@ export function StudySession({
       <SessionSummary
         gotIt={correct}
         missed={wrong}
+        boxes={finalBoxes}
         onStudyAgain={() => router.refresh()}
       />
     );

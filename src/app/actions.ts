@@ -80,7 +80,10 @@ export async function addCardAction(
 
 // "ok": the box was saved. "gone": the card no longer exists, so the
 // session must skip it. "error": the save failed; the user tries again.
-export type AnswerResult = { status: "ok" | "gone" | "error" };
+export type AnswerResult =
+  | { status: "ok"; box: number }
+  | { status: "gone" }
+  | { status: "error" };
 
 export async function recordAnswerAction(
   cardId: string,
@@ -92,13 +95,13 @@ export async function recordAnswerAction(
   try {
     const box = await getCardBox(cardId);
     if (box === null) return { status: "gone" };
-    await updateCardBox(cardId, nextBox(box, grade));
+    const updated = nextBox(box, grade);
+    await updateCardBox(cardId, updated);
+    return { status: "ok", box: updated };
   } catch (error) {
     console.error(error);
     return { status: "error" };
   }
-
-  return { status: "ok" };
 }
 
 export type DeleteResult = { ok: boolean };

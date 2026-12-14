@@ -88,3 +88,15 @@ export function summarize(grades: Grade[]): {
   }
   return { correct, wrong };
 }
+
+// A 0-100 score for how well a deck is known. Each box maps from box 1
+// (0) to box 5 (100); the score is the average over all cards, rounded.
+// An empty deck returns 0.
+export function confidenceScore(boxes: number[]): number {
+  if (boxes.length === 0) return 0;
+  const total = boxes.reduce(
+    (sum, box) => sum + ((box - 1) / (BOX_COUNT - 1)) * 100,
+    0,
+  );
+  return Math.round(total / boxes.length);
+}

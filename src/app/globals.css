@@ -35,9 +35,16 @@
   transform: rotateY(180deg);
 }
 
-/* A user who asked for less motion gets the flip with no animation. */
+/* The confidence gauge needle turns smoothly to a new score. */
+.gauge-needle {
+  transition: transform 0.6s ease-out;
+}
+
+/* A user who asked for less motion gets the flip and the gauge with no
+   animation. */
 @media (prefers-reduced-motion: reduce) {
-  .flip-inner {
+  .flip-inner,
+  .gauge-needle {
     transition: none;
   }
 }

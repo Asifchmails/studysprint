@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDeck, listCards } from "@/lib/db";
-import { countCardsByBox } from "@/lib/study";
+import { confidenceScore, countCardsByBox } from "@/lib/study";
+import { ConfidenceGauge } from "../../confidence-gauge";
 import { AddCardForm } from "./add-card-form";
 import { DeleteCardButton } from "./delete-card-button";
 
@@ -19,6 +20,7 @@ export default async function DeckPage({
 
   const cards = await listCards(deck.id);
   const boxCounts = countCardsByBox(cards.map((card) => card.box));
+  const score = confidenceScore(cards.map((card) => card.box));
   const hasCards = cards.length > 0;
 
   return (
@@ -47,6 +49,9 @@ export default async function DeckPage({
       </div>
 
       <h2 className="mt-8 mb-3 text-xl font-semibold">Progress</h2>
+      <div className="mb-4 rounded-2xl border border-slate-200 bg-white py-4">
+        <ConfidenceGauge score={score} />
+      </div>
       <ul className="grid grid-cols-5 gap-2 text-center">
         {boxCounts.map((count, index) => (
           <li
