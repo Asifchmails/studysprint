@@ -24,14 +24,22 @@ export default async function StudyPage({
       <main className="mx-auto max-w-2xl px-4 py-10">
         <Link
           href={`/decks/${deck.id}`}
-          className="text-indigo-700 hover:underline"
+          className="text-accent hover:underline"
         >
           ← {deck.name}
         </Link>
-        <h1 className="mt-4 text-3xl font-bold">Nothing to study</h1>
-        <p className="mt-2 text-slate-600">
-          This deck has no cards. Add a card first.
-        </p>
+        <div className="mt-16 text-center">
+          <h1 className="text-3xl font-bold">This deck is empty</h1>
+          <p className="mt-2 text-slate-600">
+            Add some cards and they will appear here to study.
+          </p>
+          <Link
+            href={`/decks/${deck.id}`}
+            className="mt-6 inline-block min-h-[48px] rounded-xl bg-accent px-6 py-3 font-medium text-white shadow-sm hover:opacity-90"
+          >
+            Add cards
+          </Link>
+        </div>
       </main>
     );
   }
@@ -43,13 +51,12 @@ export default async function StudyPage({
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
-      <Link
-        href={`/decks/${deck.id}`}
-        className="text-indigo-700 hover:underline"
-      >
+      <Link href={`/decks/${deck.id}`} className="text-accent hover:underline">
         ← {deck.name}
       </Link>
-      <StudySession cards={ordered} token={token} />
+      <div className="mt-8">
+        <StudySession cards={ordered} token={token} />
+      </div>
     </main>
   );
 }

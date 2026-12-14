@@ -24,24 +24,29 @@ export default async function DeckListPage() {
           There are no decks. Create a deck to start.
         </p>
       ) : (
-        <ul className="divide-y divide-slate-200 rounded-md border border-slate-200 bg-white">
+        <ul className="grid gap-4 sm:grid-cols-2">
           {decks.map((deck) => (
             <li
               key={deck.id}
-              className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50"
+              className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
             >
-              <Link
-                href={`/decks/${deck.id}`}
-                className="flex min-w-0 flex-1 items-center justify-between gap-4"
-              >
-                <span className="min-w-0 break-words text-indigo-700">
+              <Link href={`/decks/${deck.id}`} className="min-w-0 flex-1">
+                <span className="block break-words text-lg font-semibold text-accent">
                   {deck.name}
                 </span>
-                <span className="shrink-0 text-slate-600">
+                <span className="mt-1 block text-sm text-slate-600">
                   {deck.cardCount} {deck.cardCount === 1 ? "card" : "cards"}
                 </span>
               </Link>
-              <DeleteDeckButton deckId={deck.id} deckName={deck.name} />
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <Link
+                  href={`/decks/${deck.id}`}
+                  className="text-sm font-medium text-accent hover:underline"
+                >
+                  Open →
+                </Link>
+                <DeleteDeckButton deckId={deck.id} deckName={deck.name} />
+              </div>
             </li>
           ))}
         </ul>

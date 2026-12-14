@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { recordAnswerAction } from "../../../actions";
 import { summarize, type Grade } from "@/lib/study";
+import { FlipCard } from "./flip-card";
+import { ProgressBar } from "./progress-bar";
+import { AnswerButtons } from "./answer-buttons";
+import { SessionSummary } from "./session-summary";
 
 type StudyCard = { id: string; front: string; back: string; box: number };
 
@@ -17,23 +21,45 @@ export function StudySession({
   const router = useRouter();
   const [order, setOrder] = useState(cards);
   const [index, setIndex] = useState(0);
-  const [revealed, setRevealed] = useState(false);
+  const [flipped, setFlipped] = useState(false);
   const [results, setResults] = useState<Grade[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const done = index >= order.length;
+
   // A new request (refresh or "Study again") sends a new token. Start a
-  // new session with the new order and boxes.
+  // new session with the new order and the new boxes.
   const seenToken = useRef(token);
   useEffect(() => {
     if (seenToken.current === token) return;
     seenToken.current = token;
     setOrder(cards);
     setIndex(0);
-    setRevealed(false);
+    setFlipped(false);
     setResults([]);
     setError(null);
   }, [token, cards]);
+
+  const flip = useCallback(() => {
+    if (!saving) setFlipped((value) => !value);
+  }, [saving]);
+
+  // Space flips the card. preventDefault stops the page from scrolling.
+  // If a button or input has focus, let it handle Space itself, so the
+  // card button does not flip twice and the grade buttons still work.
+  useEffect(() => {
+    if (done) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.code !== "Space") return;
+      const tag = document.activeElement?.tagName;
+      if (tag === "BUTTON" || tag === "INPUT" || tag === "TEXTAREA") return;
+      event.preventDefault();
+      flip();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [done, flip]);
 
   async function answer(grade: Grade) {
     if (saving) return;
@@ -48,84 +74,52 @@ export function StudySession({
     }
     // "ok": count the answer. "gone": the card was deleted, so skip it.
     if (result.status === "ok") setResults((prev) => [...prev, grade]);
-    setRevealed(false);
+    setFlipped(false);
     setIndex((prev) => prev + 1);
   }
 
-  if (index >= order.length) {
+  if (done) {
     const { correct, wrong } = summarize(results);
     return (
-      <section className="mt-6">
-        <h1 className="text-3xl font-bold">Session complete</h1>
-        <dl className="mt-6 grid grid-cols-2 gap-2 text-center">
-          <div className="rounded-md border border-slate-200 bg-white py-4">
-            <dt className="text-sm text-slate-600">Correct</dt>
-            <dd className="text-2xl font-semibold text-green-700">{correct}</dd>
-          </div>
-          <div className="rounded-md border border-slate-200 bg-white py-4">
-            <dt className="text-sm text-slate-600">Wrong</dt>
-            <dd className="text-2xl font-semibold text-red-700">{wrong}</dd>
-          </div>
-        </dl>
-        <button
-          type="button"
-          onClick={() => router.refresh()}
-          className="mt-6 rounded-md bg-indigo-700 px-4 py-2 font-medium text-white hover:bg-indigo-800"
-        >
-          Study again
-        </button>
-      </section>
+      <SessionSummary
+        gotIt={correct}
+        missed={wrong}
+        onStudyAgain={() => router.refresh()}
+      />
     );
   }
 
   const card = order[index];
 
   return (
-    <section className="mt-6">
-      <p className="text-sm text-slate-600">
-        {index + 1} of {order.length}
-      </p>
+    <section className="mx-auto max-w-lg">
+      <ProgressBar current={index + 1} total={order.length} box={card.box} />
 
-      <div className="mt-3 rounded-md border border-slate-200 bg-white p-6">
-        <p className="text-xl font-medium break-words">{card.front}</p>
-        {revealed && (
-          <p className="mt-4 border-t border-slate-200 pt-4 break-words text-slate-700">
-            {card.back}
+      <div className="mt-6">
+        <FlipCard
+          front={card.front}
+          back={card.back}
+          flipped={flipped}
+          onFlip={flip}
+        />
+      </div>
+
+      <div className="mt-6 min-h-[48px]">
+        {flipped ? (
+          <AnswerButtons
+            onGotIt={() => answer("correct")}
+            onMissed={() => answer("wrong")}
+            disabled={saving}
+          />
+        ) : (
+          <p className="text-center text-sm text-slate-500">
+            Tap the card or press Space to see the answer.
           </p>
         )}
       </div>
 
-      {!revealed ? (
-        <button
-          type="button"
-          onClick={() => setRevealed(true)}
-          className="mt-4 rounded-md bg-slate-800 px-4 py-2 font-medium text-white hover:bg-slate-900"
-        >
-          Show answer
-        </button>
-      ) : (
-        <div className="mt-4 flex gap-2">
-          <button
-            type="button"
-            onClick={() => answer("correct")}
-            disabled={saving}
-            className="rounded-md bg-green-700 px-4 py-2 font-medium text-white hover:bg-green-800 disabled:opacity-60"
-          >
-            Correct
-          </button>
-          <button
-            type="button"
-            onClick={() => answer("wrong")}
-            disabled={saving}
-            className="rounded-md bg-red-700 px-4 py-2 font-medium text-white hover:bg-red-800 disabled:opacity-60"
-          >
-            Wrong
-          </button>
-        </div>
-      )}
-
       {error && (
-        <p role="alert" className="mt-3 text-red-700">
+        <p role="alert" className="mt-3 text-center text-red-700">
           {error}
         </p>
       )}
