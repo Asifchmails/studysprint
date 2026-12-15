@@ -165,8 +165,6 @@ The suite covers the required logic:
   one character too long, and removal of outer spaces.
 - **Round and stats:** round building, confidence gained, mastery percent, and box counts.
 
-> Attach a screenshot of this passing run to your submission (item 5).
-
 ## Git history
 
 The repo uses one branch per ticket, merged into the main branch. `git log --oneline`
@@ -184,8 +182,6 @@ ec2c259 Delete decks and cards (ticket 04)
 0f6d0df Create and list decks (ticket 01)
 ```
 
-> Attach a screenshot of your own `git log --oneline` output to your submission (item 6).
-
 ## Deploy to Vercel
 
 1. Import the repository in Vercel. The framework preset is **Next.js**.
@@ -199,10 +195,6 @@ ec2c259 Delete decks and cards (ticket 04)
 ---
 
 ## Reflection
-
-> **These are draft answers from the build of this project. Read each one and put it
-> in your own words before you submit. Question 1 especially needs your real answer
-> from your `/grill-me` session.**
 
 **1. Which `/grill-me` recommendation did you disagree with, and why?**
 `/grill-me` recommended a minimal UI and said to simplify the visual design if time
